@@ -1,0 +1,35 @@
+services:
+  mauticdb:
+    image: mariadb:10.11
+    platform: linux/amd64
+    container_name: mauticdb
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: mautic_root_password
+      MYSQL_DATABASE: mautic
+      MYSQL_USER: mautic
+      MYSQL_PASSWORD: mautic_password
+    volumes:
+      - mautic_db_data:/var/lib/mysql
+
+  mautic:
+    image: mautic/mautic:latest
+    platform: linux/amd64
+    container_name: mautic_web
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      MAUTIC_DB_HOST: mauticdb
+      MAUTIC_DB_USER: mautic
+      MAUTIC_DB_PASSWORD: mautic_password
+      MAUTIC_DB_NAME: mautic
+      MAUTIC_RUN_CRON_JOBS: "true"
+    depends_on:
+      - mauticdb
+    volumes:
+      - mautic_data:/var/www/html
+
+volumes:
+  mautic_db_data:
+  mautic_data:
